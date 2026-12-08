@@ -1,0 +1,172 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Outfit", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-obsidian: #050a07;
+  --color-obsidian-soft: #0b140f;
+  --color-obsidian-panel: #101c15;
+  --color-emerald-luxury: #047857;
+  --color-emerald-vivid: #059669;
+  --color-emerald-gleam: #10b981;
+  --color-emerald-mist: #d1fae5;
+  --color-ivory: #f6f8f7;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* --- 3D Luxury Spinning Emerald Logo Animations (Compositor-only) --- */
+.zamrad-scene {
+  perspective: 1100px;
+}
+
+.zamrad-cube-rig {
+  transform-style: preserve-3d;
+  animation: zamradOrbit 6.5s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.zamrad-cube-rig-intro {
+  transform-style: preserve-3d;
+  animation: zamradIntroSpin 2.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.zamrad-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: visible;
+  transform-style: preserve-3d;
+}
+
+.zamrad-ring-outer {
+  animation: zamradRingRotate 14s linear infinite;
+}
+
+.zamrad-ring-inner {
+  animation: zamradRingRotateReverse 9s linear infinite;
+}
+
+.zamrad-shimmer {
+  animation: zamradShimmer 2.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@keyframes zamradIntroSpin {
+  0% {
+    transform: rotateX(48deg) rotateY(-210deg) rotateZ(-18deg) scale(0.55);
+    opacity: 0;
+  }
+  28% {
+    opacity: 1;
+  }
+  68% {
+    transform: rotateX(18deg) rotateY(35deg) rotateZ(0deg) scale(1.04);
+    opacity: 1;
+  }
+  100% {
+    transform: rotateX(14deg) rotateY(22deg) rotateZ(0deg) scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes zamradOrbit {
+  0% {
+    transform: rotateX(14deg) rotateY(0deg);
+  }
+  50% {
+    transform: rotateX(22deg) rotateY(180deg);
+  }
+  100% {
+    transform: rotateX(14deg) rotateY(360deg);
+  }
+}
+
+@keyframes zamradRingRotate {
+  from {
+    transform: rotateX(70deg) rotateZ(0deg);
+  }
+  to {
+    transform: rotateX(70deg) rotateZ(360deg);
+  }
+}
+
+@keyframes zamradRingRotateReverse {
+  from {
+    transform: rotateX(62deg) rotateY(22deg) rotateZ(360deg);
+  }
+  to {
+    transform: rotateX(62deg) rotateY(22deg) rotateZ(0deg);
+  }
+}
+
+@keyframes zamradShimmer {
+  0% {
+    transform: translateX(-140%) skewX(-20deg);
+    opacity: 0;
+  }
+  40% {
+    opacity: 0.45;
+  }
+  100% {
+    transform: translateX(220%) skewX(-20deg);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .zamrad-cube-rig,
+  .zamrad-cube-rig-intro,
+  .zamrad-ring-outer,
+  .zamrad-ring-inner,
+  .zamrad-shimmer {
+    animation: none !important;
+  }
+}
+
+/* --- Print-Ready Layout for Kartu Ujian & Rekap Nilai --- */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 10mm;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #050a07 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-only {
+    display: block !important;
+  }
+
+  .print-break-avoid {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .print-cards-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8mm !important;
+  }
+}

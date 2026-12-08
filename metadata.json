@@ -1,0 +1,6 @@
+{
+  "name": "ZAMRAD",
+  "description": "Platform ujian sekolah berbasis web dengan keamanan anti-kecurangan, verifikasi wajah, enkripsi end-to-end, penilaian otomatis, analitik AI, mode offline, dan integrasi Firebase.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

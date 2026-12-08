@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <rect width="512" height="512" rx="96" fill="#050A07"/>
+  <defs>
+    <linearGradient id="bgGlow" x1="80" y1="60" x2="432" y2="452" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#10B981" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#050A07" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="prismTop" x1="160" y1="90" x2="352" y2="250" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#34D399"/>
+      <stop offset="100%" stop-color="#059669"/>
+    </linearGradient>
+    <linearGradient id="prismBody" x1="136" y1="150" x2="376" y2="410" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#10B981"/>
+      <stop offset="55%" stop-color="#059669"/>
+      <stop offset="100%" stop-color="#047857"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="96" fill="url(#bgGlow)"/>
+  <polygon points="256,74 404,160 404,352 256,438 108,352 108,160" fill="#0A1710" stroke="#10B981" stroke-opacity="0.45" stroke-width="6"/>
+  <polygon points="256,102 378,172 378,340 256,410 134,340 134,172" fill="url(#prismBody)"/>
+  <polygon points="256,102 378,172 256,228 134,172" fill="url(#prismTop)"/>
+  <polygon points="256,228 378,172 378,340 256,410" fill="#065F46" fill-opacity="0.42"/>
+  <path d="M188 186V268C188 307.765 218.445 340 256 340C293.555 340 324 307.765 324 268V186" stroke="#FFFFFF" stroke-width="32" stroke-linecap="square" stroke-linejoin="round"/>
+</svg>

@@ -1,0 +1,412 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Profil akun pengguna terverifikasi (Admin, Guru/Wali Kelas, Siswa, atau Orang Tua). Menyimpan PII sehingga dibatasi hanya pemilik atau admin.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 4, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "role": { "type": "string", "enum": ["admin", "guru", "wali_kelas", "pengawas", "siswa", "orang_tua"] },
+        "schoolName": { "type": "string", "maxLength": 120 },
+        "className": { "type": "string", "maxLength": 32 },
+        "subject": { "type": "string", "maxLength": 64 },
+        "room": { "type": "string", "maxLength": 24 },
+        "nip": { "type": "string", "maxLength": 32 },
+        "nisn": { "type": "string", "maxLength": 24 },
+        "childStudentId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "role", "schoolName", "createdAt", "updatedAt"]
+    },
+    "AdminEntry": {
+      "title": "AdminEntry",
+      "description": "Daftar administrator sekolah tepercaya untuk evaluasi RBAC.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 4, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "grantedBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "grantedBy", "createdAt"]
+    },
+    "Student": {
+      "title": "Student",
+      "description": "Data peserta didik untuk kartu ujian, rekap nilai wali kelas, laporan orang tua, dan perhitungan kuota tagihan.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 4, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentUid": { "type": "string", "maxLength": 128 },
+        "parentUid": { "type": "string", "maxLength": 128 },
+        "nisn": { "type": "string", "minLength": 4, "maxLength": 20, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "examNumber": { "type": "string", "minLength": 4, "maxLength": 32 },
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "className": { "type": "string", "minLength": 2, "maxLength": 24 },
+        "room": { "type": "string", "minLength": 1, "maxLength": 24 },
+        "seatNumber": { "type": "string", "minLength": 1, "maxLength": 12 },
+        "gender": { "type": "string", "enum": ["L", "P"] },
+        "parentName": { "type": "string", "maxLength": 100 },
+        "parentPhone": { "type": "string", "maxLength": 24 },
+        "status": { "type": "string", "enum": ["active", "inactive"] },
+        "tokenCode": { "type": "string", "minLength": 4, "maxLength": 16 },
+        "avatarKey": { "type": "string", "enum": ["male", "female", "initials"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId", "nisn", "examNumber", "fullName", "className",
+        "room", "seatNumber", "gender", "status", "tokenCode", "avatarKey",
+        "createdAt", "updatedAt"
+      ]
+    },
+    "Exam": {
+      "title": "Exam",
+      "description": "Paket ujian sekolah dengan konten soal terenkripsi end-to-end AES-GCM-256.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 4, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorName": { "type": "string", "maxLength": 100 },
+        "title": { "type": "string", "minLength": 3, "maxLength": 140 },
+        "subject": { "type": "string", "minLength": 2, "maxLength": 64 },
+        "className": { "type": "string", "minLength": 2, "maxLength": 32 },
+        "durationMinutes": { "type": "integer" },
+        "scheduledDate": { "type": "string", "maxLength": 20 },
+        "scheduledTime": { "type": "string", "maxLength": 16 },
+        "tokenCode": { "type": "string", "minLength": 4, "maxLength": 16 },
+        "status": { "type": "string", "enum": ["draft", "published", "active", "closed"] },
+        "requireFaceVerify": { "type": "boolean" },
+        "strictAntiCheat": { "type": "boolean" },
+        "maxViolations": { "type": "integer" },
+        "passingScore": { "type": "integer" },
+        "questionCount": { "type": "integer" },
+        "encryptionAlgo": { "type": "string", "maxLength": 32 },
+        "encryptionIv": { "type": "string", "maxLength": 64 },
+        "encryptionSalt": { "type": "string", "maxLength": 64 },
+        "encryptedQuestions": { "type": "string", "maxLength": 120000 },
+        "keyHint": { "type": "string", "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId", "title", "subject", "className", "durationMinutes",
+        "scheduledDate", "scheduledTime", "tokenCode", "status",
+        "requireFaceVerify", "strictAntiCheat", "maxViolations", "passingScore",
+        "questionCount", "encryptionAlgo", "encryptionIv", "encryptionSalt",
+        "encryptedQuestions", "createdAt", "updatedAt"
+      ]
+    },
+    "Attempt": {
+      "title": "Attempt",
+      "description": "Sesi pengerjaan ujian siswa, nilai otomatis, status verifikasi wajah, sinkronisasi offline, dan pelanggaran.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 4, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "examId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "examTitle": { "type": "string", "maxLength": 140 },
+        "subject": { "type": "string", "maxLength": 64 },
+        "studentId": { "type": "string", "maxLength": 128 },
+        "studentUid": { "type": "string", "maxLength": 128 },
+        "studentName": { "type": "string", "maxLength": 100 },
+        "nisn": { "type": "string", "maxLength": 24 },
+        "className": { "type": "string", "maxLength": 32 },
+        "status": { "type": "string", "enum": ["in_progress", "submitted", "flagged", "locked"] },
+        "score": { "type": "number" },
+        "correctCount": { "type": "integer" },
+        "totalQuestions": { "type": "integer" },
+        "answeredCount": { "type": "integer" },
+        "violationCount": { "type": "integer" },
+        "lastViolationType": { "type": "string", "maxLength": 80 },
+        "faceVerified": { "type": "boolean" },
+        "faceConfidence": { "type": "number" },
+        "faceCheckNote": { "type": "string", "maxLength": 240 },
+        "syncedFromOffline": { "type": "boolean" },
+        "answersMap": { "type": "object" },
+        "aiFeedback": { "type": "string", "maxLength": 1200 },
+        "submittedAt": { "type": "string", "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId", "examId", "examTitle", "subject", "studentUid", "studentName",
+        "className", "status", "score", "correctCount", "totalQuestions",
+        "answeredCount", "violationCount", "faceVerified", "syncedFromOffline",
+        "answersMap", "createdAt", "updatedAt"
+      ]
+    },
+    "ProctorLog": {
+      "title": "ProctorLog",
+      "description": "Log aktivitas layar dan peringatan anti-kecurangan real-time selama ujian.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 4, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "attemptId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "examId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "examTitle": { "type": "string", "maxLength": 140 },
+        "studentUid": { "type": "string", "maxLength": 128 },
+        "studentName": { "type": "string", "maxLength": 100 },
+        "className": { "type": "string", "maxLength": 32 },
+        "eventType": {
+          "type": "string",
+          "enum": [
+            "tab_switch", "window_blur", "fullscreen_exit", "copy_attempt",
+            "devtools_key", "face_mismatch", "face_verified", "offline_switch", "online_resync"
+          ]
+        },
+        "severity": { "type": "string", "enum": ["info", "warning", "critical"] },
+        "detail": { "type": "string", "maxLength": 240 },
+        "resolved": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId", "attemptId", "examId", "examTitle", "studentUid",
+        "studentName", "className", "eventType", "severity", "detail",
+        "resolved", "createdAt"
+      ]
+    },
+    "CalendarEvent": {
+      "title": "CalendarEvent",
+      "description": "Jadwal ujian, tugas harian siswa, dan pembaruan materi pada kalender akademik.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 4, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "description": { "type": "string", "maxLength": 400 },
+        "category": { "type": "string", "enum": ["ujian", "tugas", "materi", "rapor"] },
+        "className": { "type": "string", "maxLength": 32 },
+        "eventDate": { "type": "string", "maxLength": 20 },
+        "eventTime": { "type": "string", "maxLength": 16 },
+        "subject": { "type": "string", "maxLength": 64 },
+        "visibility": { "type": "string", "enum": ["school", "private"] },
+        "completed": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId", "title", "category", "className", "eventDate",
+        "eventTime", "subject", "visibility", "completed", "createdAt", "updatedAt"
+      ]
+    },
+    "NotificationItem": {
+      "title": "NotificationItem",
+      "description": "Notifikasi real-time untuk pengingat ujian, update materi, peringatan manipulasi, dan laporan orang tua.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 4, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "targetRole": { "type": "string", "enum": ["all", "siswa", "guru", "orang_tua", "admin"] },
+        "targetUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "title": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "message": { "type": "string", "minLength": 2, "maxLength": 400 },
+        "category": { "type": "string", "enum": ["jadwal", "materi", "keamanan", "nilai", "tagihan"] },
+        "isRead": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "targetRole", "targetUid", "title", "message", "category", "isRead", "createdAt"]
+    },
+    "BillingInvoice": {
+      "title": "BillingInvoice",
+      "description": "Tagihan bulanan sekolah (gratis 50 siswa pertama, Rp 200 per siswa ke-51 dst).",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 4, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "periodLabel": { "type": "string", "maxLength": 40 },
+        "periodKey": { "type": "string", "maxLength": 16, "pattern": "^[0-9]{4}-[0-9]{2}$" },
+        "schoolName": { "type": "string", "maxLength": 120 },
+        "totalStudents": { "type": "integer" },
+        "freeQuota": { "type": "integer" },
+        "billableStudents": { "type": "integer" },
+        "ratePerStudent": { "type": "integer" },
+        "amountIdr": { "type": "integer" },
+        "status": { "type": "string", "enum": ["free_tier", "unpaid", "pending_verification", "paid"] },
+        "paymentMethod": { "type": "string", "maxLength": 40 },
+        "paymentChannel": { "type": "string", "maxLength": 40 },
+        "referenceCode": { "type": "string", "maxLength": 64 },
+        "payerNote": { "type": "string", "maxLength": 240 },
+        "paidAt": { "type": "string", "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId", "periodLabel", "periodKey", "schoolName",
+        "totalStudents", "freeQuota", "billableStudents", "ratePerStudent",
+        "amountIdr", "status", "createdAt", "updatedAt"
+      ]
+    },
+    "ParentReport": {
+      "title": "ParentReport",
+      "description": "Laporan perkembangan belajar otomatis untuk orang tua/wali murid.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 4, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentId": { "type": "string", "maxLength": 128 },
+        "studentUid": { "type": "string", "maxLength": 128 },
+        "parentUid": { "type": "string", "maxLength": 128 },
+        "studentName": { "type": "string", "maxLength": 100 },
+        "nisn": { "type": "string", "maxLength": 24 },
+        "className": { "type": "string", "maxLength": 32 },
+        "periodLabel": { "type": "string", "maxLength": 40 },
+        "averageScore": { "type": "number" },
+        "examsCompleted": { "type": "integer" },
+        "integrityScore": { "type": "number" },
+        "attendanceNote": { "type": "string", "maxLength": 120 },
+        "aiSummary": { "type": "string", "maxLength": 1200 },
+        "recommendation": { "type": "string", "maxLength": 800 },
+        "publishedToParent": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId", "studentId", "studentName", "className", "periodLabel",
+        "averageScore", "examsCompleted", "integrityScore", "aiSummary",
+        "publishedToParent", "createdAt", "updatedAt"
+      ]
+    },
+    "AiAnalytic": {
+      "title": "AiAnalytic",
+      "description": "Hasil analisis performa kelas berbasis AI untuk guru dan administrator.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 4, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "scopeLabel": { "type": "string", "maxLength": 80 },
+        "summary": { "type": "string", "maxLength": 2000 },
+        "strengths": { "type": "string", "maxLength": 1200 },
+        "risks": { "type": "string", "maxLength": 1200 },
+        "recommendations": { "type": "string", "maxLength": 1500 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "scopeLabel", "summary", "strengths", "risks", "recommendations", "createdAt"]
+    },
+    "SchoolSetting": {
+      "title": "SchoolSetting",
+      "description": "Identitas dan logo resmi sekolah non-PII untuk branding UBihos, kop kartu ujian, rekap nilai, dan semester aktif.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 4, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "schoolName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "npsn": { "type": "string", "maxLength": 20 },
+        "schoolLevel": { "type": "string", "maxLength": 32 },
+        "accreditation": { "type": "string", "maxLength": 24 },
+        "tagline": { "type": "string", "maxLength": 140 },
+        "logoUrl": { "type": "string", "maxLength": 85000 },
+        "address": { "type": "string", "maxLength": 240 },
+        "city": { "type": "string", "maxLength": 64 },
+        "phone": { "type": "string", "maxLength": 32 },
+        "email": { "type": "string", "maxLength": 120 },
+        "website": { "type": "string", "maxLength": 160 },
+        "academicYear": { "type": "string", "maxLength": 24 },
+        "semester": { "type": "string", "maxLength": 24 },
+        "headmasterName": { "type": "string", "maxLength": 100 },
+        "headmasterNip": { "type": "string", "maxLength": 32 },
+        "homeroomName": { "type": "string", "maxLength": 100 },
+        "introPhaseActive": { "type": "boolean" },
+        "introPhaseEndDate": { "type": "string", "maxLength": 20 },
+        "simulatedExtraStudents": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "schoolName", "academicYear", "semester", "updatedAt"]
+    },
+    "BillingConfig": {
+      "title": "BillingConfig",
+      "description": "Pengaturan rekening bank, e-wallet, dan QRIS resmi milik pemilik aplikasi untuk menerima pembayaran tagihan sekolah.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 4, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "accountHolder": { "type": "string", "maxLength": 100 },
+        "contactWhatsapp": { "type": "string", "maxLength": 32 },
+        "bankBca": { "type": "string", "maxLength": 40 },
+        "bankMandiri": { "type": "string", "maxLength": 40 },
+        "bankBni": { "type": "string", "maxLength": 40 },
+        "bankBri": { "type": "string", "maxLength": 40 },
+        "customBankName": { "type": "string", "maxLength": 48 },
+        "customBankAccount": { "type": "string", "maxLength": 40 },
+        "ewalletGopay": { "type": "string", "maxLength": 32 },
+        "ewalletOvo": { "type": "string", "maxLength": 32 },
+        "ewalletDana": { "type": "string", "maxLength": 32 },
+        "qrisLabel": { "type": "string", "maxLength": 64 },
+        "qrisPayload": { "type": "string", "maxLength": 600 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "accountHolder", "updatedAt"]
+    },
+    "RoleInvite": {
+      "title": "RoleInvite",
+      "description": "Undangan akun guru, wali kelas, atau orang tua berbasis email Google terverifikasi yang dikelola admin.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 4, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "minLength": 3, "maxLength": 110 },
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "role": { "type": "string", "enum": ["guru", "wali_kelas", "pengawas", "orang_tua", "siswa"] },
+        "subject": { "type": "string", "maxLength": 64 },
+        "className": { "type": "string", "maxLength": 32 },
+        "room": { "type": "string", "maxLength": 24 },
+        "nip": { "type": "string", "maxLength": 32 },
+        "status": { "type": "string", "enum": ["pending", "accepted", "revoked"] },
+        "acceptedUid": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "email", "fullName", "role", "status", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Profil pengguna privat per UID (dibatasi pemilik atau admin)."
+    },
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminEntry" },
+      "description": "Daftar administrator sekolah tepercaya."
+    },
+    "/students/{studentId}": {
+      "schema": { "$ref": "#/entities/Student" },
+      "description": "Data induk peserta ujian (dengan PII kontak orang tua terisolasi)."
+    },
+    "/exams/{examId}": {
+      "schema": { "$ref": "#/entities/Exam" },
+      "description": "Paket ujian terenkripsi end-to-end AES-GCM-256."
+    },
+    "/attempts/{attemptId}": {
+      "schema": { "$ref": "#/entities/Attempt" },
+      "description": "Riwayat dan sesi aktif pengerjaan ujian siswa."
+    },
+    "/proctorLogs/{logId}": {
+      "schema": { "$ref": "#/entities/ProctorLog" },
+      "description": "Catatan aktivitas layar dan peringatan manipulasi real-time."
+    },
+    "/calendarEvents/{eventId}": {
+      "schema": { "$ref": "#/entities/CalendarEvent" },
+      "description": "Jadwal ujian, tugas harian, dan agenda akademik."
+    },
+    "/notifications/{notifId}": {
+      "schema": { "$ref": "#/entities/NotificationItem" },
+      "description": "Pusat notifikasi pengingat ujian, materi, nilai, dan keamanan."
+    },
+    "/billingInvoices/{invoiceId}": {
+      "schema": { "$ref": "#/entities/BillingInvoice" },
+      "description": "Faktur tagihan bulanan sekolah (gratis 50 siswa pertama, Rp 200/siswa berikutnya)."
+    },
+    "/parentReports/{reportId}": {
+      "schema": { "$ref": "#/entities/ParentReport" },
+      "description": "Laporan perkembangan belajar otomatis untuk orang tua."
+    },
+    "/aiAnalytics/{reportId}": {
+      "schema": { "$ref": "#/entities/AiAnalytic" },
+      "description": "Arsip analitik performa berbasis AI untuk guru/admin."
+    },
+    "/schoolSettings/{settingId}": {
+      "schema": { "$ref": "#/entities/SchoolSetting" },
+      "description": "Konfigurasi kop resmi sekolah dan periode pengenalan."
+    },
+    "/billingConfig/{configId}": {
+      "schema": { "$ref": "#/entities/BillingConfig" },
+      "description": "Pengaturan rekening bank, e-wallet, dan QRIS resmi pemilik aplikasi (hanya dapat diubah oleh pemilik)."
+    },
+    "/roleInvites/{inviteId}": {
+      "schema": { "$ref": "#/entities/RoleInvite" },
+      "description": "Undangan peran guru/wali kelas/orang tua berbasis email Google (ID dokumen = email dinormalisasi)."
+    }
+  }
+}
